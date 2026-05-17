@@ -1,0 +1,253 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #080A0F;
+    color: #F1F5F9;
+    font-family: 'DM Sans', ui-sans-serif, system-ui;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+  }
+
+  /* Subtle grain texture over entire app */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 1;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0F1117;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2DD4BF40;
+    border-radius: 2px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2DD4BF80;
+  }
+}
+
+@layer components {
+  /* Scanner loading animation — horizontal light sweep */
+  .scan-container {
+    position: relative;
+    overflow: hidden;
+  }
+  .scan-container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 25%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(45, 212, 191, 0.08) 50%,
+      transparent 100%
+    );
+    animation: scan 1.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* Confidence bar animated fill */
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    width: 0%;
+    animation: fillBar 0.9s ease-out forwards;
+  }
+
+  /* Card hover border glow */
+  .card-base {
+    background: #0F1117;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 6px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card-base:hover {
+    border-color: rgba(255,255,255,0.12);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+  .card-selected {
+    border-color: rgba(45,212,191,0.5) !important;
+    box-shadow: 0 0 20px rgba(45,212,191,0.15) !important;
+  }
+  .card-ruled-out {
+    opacity: 0.45;
+  }
+
+  /* Monospace data value styling */
+  .data-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: #94A3B8;
+  }
+
+  /* Teal accent text */
+  .accent-teal {
+    color: #2DD4BF;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Section label style */
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6B7280;
+  }
+
+  /* Badge base */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+  .badge-teal {
+    background: rgba(45,212,191,0.1);
+    border: 1px solid rgba(45,212,191,0.3);
+    color: #2DD4BF;
+  }
+  .badge-indigo {
+    background: rgba(129,140,248,0.1);
+    border: 1px solid rgba(129,140,248,0.3);
+    color: #818CF8;
+  }
+  .badge-amber {
+    background: rgba(251,191,36,0.1);
+    border: 1px solid rgba(251,191,36,0.3);
+    color: #FBBF24;
+  }
+  .badge-muted {
+    background: rgba(75,85,99,0.2);
+    border: 1px solid rgba(75,85,99,0.4);
+    color: #9CA3AF;
+  }
+  .badge-success {
+    background: rgba(52,211,153,0.1);
+    border: 1px solid rgba(52,211,153,0.3);
+    color: #34D399;
+  }
+
+  /* Button base */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #2DD4BF;
+    color: #080A0F;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+    border: none;
+    white-space: nowrap;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #22B8A6;
+    box-shadow: 0 0 16px rgba(45,212,191,0.3);
+  }
+  .btn-primary:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: transparent;
+    color: #2DD4BF;
+    border: 1px solid rgba(45,212,191,0.4);
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: all 0.15s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: rgba(45,212,191,0.08);
+    border-color: rgba(45,212,191,0.6);
+  }
+  .btn-outline:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: transparent;
+    color: #94A3B8;
+    border: none;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    transition: color 0.15s ease, background 0.15s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover {
+    color: #F1F5F9;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .btn-amber {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: rgba(251,191,36,0.15);
+    color: #FBBF24;
+    border: 1px solid rgba(251,191,36,0.35);
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: all 0.15s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-amber:hover {
+    background: rgba(251,191,36,0.22);
+    box-shadow: 0 0 12px rgba(251,191,36,0.2);
+  }
+}
